@@ -14,7 +14,7 @@ Python 3.10+ recommended. Install compatible PyTorch/torchvision builds for your
 Run evaluation first if you only want to inspect reported results. Run training in a separate copy of this folder: training and evaluation notebooks can overwrite historical analysis archives with newly generated outputs. Reproduced weights may differ across hardware/software. The original archives are evidence, not a guarantee of bitwise retraining.
 
 ## Inference
-Obtain `T06_Final_Hybrid.pt` from the project author (Drive: BUS_Clean_Restart/t06_final_closeout_v1/). The author should add a permitted download link before submission. Verify SHA-256 against `weights_sha256.txt`. Then run:
+Obtain `T06_Final_Hybrid.pt` from the project author (Drive: BUS_Clean_Restart/t06_final_closeout_v1/). Verify SHA-256 against `weights_sha256.txt`. Then run:
 
 ```sh
 python predict.py crop.png --weights T06_Final_Hybrid.pt
