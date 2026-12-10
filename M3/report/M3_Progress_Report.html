@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>
+   M3 Progress Report-2 — Confidence-Aware Hierarchical Classification of Breast Ultrasound Lesions
+  </title>
+<style>
+   @page{size:A4;margin:13mm 16mm 14mm;@bottom-center{content:counter(page);font-size:9pt}} *{box-sizing:border-box} body{font-family:"Latin Modern Roman","CMU Serif","Times New Roman",serif;font-size:11pt;line-height:1.30;color:#171717;background:#eaeaea;margin:0} main{max-width:210mm;margin:20px auto;padding:13mm 16mm;background:white} header{text-align:center;border-bottom:1px solid #333;padding-bottom:6px} header h1{font-size:18pt;line-height:1.12;margin:0 0 6px} header p{font-size:9pt;margin:0;text-align:center} h1{font-size:14pt;margin:.7em 0 .35em;line-height:1.15} h2{font-size:11.5pt;margin:.6em 0 .25em} p{margin:.35em 0;text-align:justify;hyphens:auto} table{border-collapse:collapse;width:100%;font-size:9.2pt;margin:.45em 0;border-top:1.4px solid #222;border-bottom:1.4px solid #222} th,td{padding:3px 5px;text-align:left;vertical-align:top} th{border-bottom:1px solid #444} figure{margin:7px auto;text-align:center;break-inside:avoid} img{max-width:100%;height:auto!important} figcaption{font-size:9pt;text-align:left;line-height:1.2;margin-top:3px} a{color:#174d72;overflow-wrap:anywhere} h1,h2{break-after:avoid} tr{break-inside:avoid} @media print{body{background:white;font-size:10pt;line-height:1.19}main{margin:0;padding:0;max-width:none} header h1{font-size:17pt} h1{font-size:13pt} h2{font-size:11pt} p{orphans:2;widows:2} a{color:inherit} .page-start{break-before:page} figure img{max-height:79mm;object-fit:contain} }
+/* Print layout: compact floats, natural pagination, no forced section breaks. */
+@media print {
+ body {font-size:11pt;line-height:1.32;}
+ h1 {margin:.55em 0 .25em;}
+ h2 {margin:.45em 0 .2em;}
+ p {margin:.3em 0;orphans:2;widows:2;}
+ figure {margin:4pt auto;break-inside:avoid;}
+ figure img {display:block;margin:auto;width:auto!important;max-width:100%;max-height:54mm;height:auto!important;}
+ figure:last-of-type img {max-height:62mm;}
+ figcaption {margin-top:2pt;line-height:1.15;}
+ table {margin:.3em 0;break-inside:avoid;}
+ th,td {padding:2px 4px;}
+ .page-start {break-before:auto;}
+}
+  
+.cohort-flow{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6pt 0;break-inside:avoid;font-size:9pt;text-align:center}.cohort-flow div{flex:1;border:1px solid #888;padding:5px 3px;line-height:1.2}.cohort-flow span{font-size:12pt}.compact th,.compact td{padding:2px 4px}.compact{font-size:9pt}
+
+@media print { body {line-height:1.25;} figure img {max-height:51mm;} figure:last-of-type img {max-height:58mm;} }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>
+     Confidence-Aware Hierarchical Classification of Breast Ultrasound Lesions
+    </h1>
+<p>
+     Batuhan Şimşek · batuhansimsek@ogr.eskisehir.edu.tr · Eskişehir Technical University · BIL539 — M3 Progress Report-2 · 45226291382
+    </p>
+</header>
+<h1 id="project-update-and-data-redesign">
+    1. Project update and data redesign
+   </h1>
+<p>
+    The project investigates a research-only second-reader prototype for cropped breast ultrasound lesions. M1 proposed independent binary classifiers; M2 implemented a shared ResNet-18 backbone with three heads and exposed substantial acquisition-source confounding. M3 revisits the data definition, develops independent specialists, and evaluates both discrimination and confidence. The system is not a diagnostic device and does not detect lesions in full images. Three questions extend M2: <b>RQ1</b> — do independent specialists improve on reconstructed baselines? <b>RQ2</b> — how far can imbalance and source confounding be mitigated? <b>RQ3</b> — can confidence estimation and alternative routing improve reliability?
+   </p>
+<p>M1 identified 5,163 images (2,403 subtype-labeled); M2 reported 5,156 (2,401 subtype-labeled) after cleaning. A later audit retained 5,155 (2,399 subtype-labeled) before expansion. The original catch-all labels other benign (OB) and other malignant (OM) combined heterogeneous pathologies. Expansion of BUS-CoT (Li, 2025) yielded 7,356 images: 4,600 subtype-labeled and 2,756 binary-only. The 4,600-image grouped cohort included 2,201 provisionally screened Expert additions, not independently verified by a specialist. Across seven five-fold experiments, 293 of 3,285 training images were consistently misclassified. Web-source errors were disproportionately common, but matched visual review did not establish a specific image-quality explanation. No images were removed solely because a model misclassified them.</p>
+<p>
+    We therefore narrowed the task to four explicit histopathologies: fibroadenoma (FA), cyst, invasive breast carcinoma of no special type (IDC-NST), and metaplastic carcinoma (MC). This changes the prediction population, not merely the label names. Earlier M1/M2 scores on OB/OM are not directly comparable; their architectures are reconstructed on the revised four-subtype cohort. The narrowed scope improves label interpretability but excludes other diseases and cannot support general breast-lesion diagnosis.
+   </p><div class="cohort-flow"><div><b>M1 proposal</b><br/>5,163 images</div><span>→</span><div><b>M2 cleaned</b><br/>5,156 total<br/>2,401 subtype-labeled</div><span>→</span><div><b>M3 expanded</b><br/>7,356 total<br/>4,600 subtype-labeled</div><span>→</span><div><b>Final cohort</b><br/>2,184 images<br/>Four explicit subtypes</div></div>
+<figure>
+<img alt="Figure 1. Final four-subtype cohort (2,184 images). Source counts expose substantial subtype–source association; color intensity uses log(1 + count)." loading="eager" src="figures/01_cohort_distribution.png" style="width:6.75in;height:2.27627in"/>
+<figcaption>
+     Figure 1. Final four-subtype cohort (2,184 images). Source counts expose substantial subtype–source association; color intensity uses log(1 + count).
+    </figcaption>
+</figure>
+<p>The final four-subtype cohort contains <b>2,184 images</b>, divided into 1,550 training, 309 validation and 325 test images (70.97%, 14.15%, 14.88%). Grouping incorporates patient identifiers and duplicate-image hashes. Five-fold grouped cross-validation (CV) uses only the training role. The final cohort includes 1,101 provisionally screened Expert images (50.4%; 798/153/150 across training/validation/test) and 1,083 original Lesion images. Specialist evaluation uses true-parent subsets, not separate datasets. Historical exploration and later test comparison mean the test is an internal held-out evaluation, not an untouched external benchmark. BUS-CoT is cited under the CC BY 4.0 terms reported in M2; Web provenance and provisional labels remain limitations.</p><table class="compact"><thead><tr><th>Subtype</th><th>Training</th><th>Validation</th><th>Test</th><th>Total</th></tr></thead><tbody><tr><td>Fibroadenoma</td><td>710</td><td>142</td><td>143</td><td>995</td></tr><tr><td>Cyst</td><td>255</td><td>45</td><td>44</td><td>344</td></tr><tr><td>IDC-NST</td><td>552</td><td>111</td><td>111</td><td>774</td></tr><tr><td>Metaplastic carcinoma</td><td>33</td><td>11</td><td>27</td><td>71</td></tr><tr><th>Total</th><th>1,550</th><th>309</th><th>325</th><th>2,184</th></tr></tbody></table>
+<h1 id="method-enhancements-and-main-approach">
+    2. Method enhancements and main approach
+   </h1>
+<p>
+    The final architecture uses three independent ensembles of ImageNet-pretrained ResNet-34 networks (He et al., 2016). Stage 1 distinguishes benign from malignant; Stage 2a distinguishes FA from cyst; Stage 2b distinguishes IDC-NST from MC. Each branch has three members (seeds 42, 43, 44). Independent specialists permit different sampling and losses without forcing competing tasks to share one representation.
+   </p>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>
+       Input / stage
+      </th>
+<th>
+       Training population
+      </th>
+<th>
+       Decision
+      </th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>
+       224 × 224 RGB crop
+      </td>
+<td>
+       1,550 images
+      </td>
+<td>
+       Stage 1: benign / malignant
+      </td>
+</tr>
+<tr class="even">
+<td>
+       Benign specialist (Stage 2a)
+      </td>
+<td>
+       710 FA + 255 cyst
+      </td>
+<td>
+       FA / cyst
+      </td>
+</tr>
+<tr class="odd">
+<td>
+       Malignant specialist (Stage 2b)
+      </td>
+<td>
+       552 IDC-NST + 33 MC
+      </td>
+<td>
+       IDC-NST / MC
+      </td>
+</tr>
+<tr class="even">
+<td>
+       Final hard routing
+      </td>
+<td>
+       Mean of three probabilities per stage
+      </td>
+<td>
+       Malignancy probability ≥ 0.5 selects Stage 2b; otherwise Stage 2a
+      </td>
+</tr>
+</tbody>
+</table>
+<p>Each network outputs two logits. Softmax yields positive-class probabilities, averaged across the three members of each stage. Let <i>p</i><sub>mal</sub>, <i>p</i><sub>cyst</sub> and <i>p</i><sub>MC</sub> denote the malignancy probability and the two conditional subtype probabilities. The joint scores for FA, cyst, IDC-NST and MC are respectively (1−<i>p</i><sub>mal</sub>)(1−<i>p</i><sub>cyst</sub>), (1−<i>p</i><sub>mal</sub>)<i>p</i><sub>cyst</sub>, <i>p</i><sub>mal</sub>(1−<i>p</i><sub>MC</sub>) and <i>p</i><sub>mal</sub><i>p</i><sub>MC</sub>. They sum to one but are not assumed calibrated. Hard routing first selects the parent at 0.5, then the subtype within that branch. Soft routing instead selects the largest of all four joint scores. Computing joint probabilities for confidence, ROC and precision–recall analysis does not itself constitute soft routing.</p>
+<p>For example, with malignancy probability 0.55, conditional cyst probability 0.05 and conditional MC probability 0.45, the joint scores are 0.4275, 0.0225, 0.3025 and 0.2475. Hard routing predicts IDC-NST (confidence 0.3025), whereas soft routing predicts FA (0.4275). Hard routing preserves the parent decision, but a wrong parent necessarily produces a wrong leaf. Oracle-parent evaluation isolates specialist errors.</p>
+<h2 id="training-and-imbalance-handling">
+    2.1 Training and imbalance handling
+   </h2>
+<p>
+    The Stage 1 and Stage 2a ensembles use unweighted cross-entropy. Both Stage 2b variants use square-root inverse-frequency weighted cross-entropy. The selected variant additionally uses balanced bagging: each member sees all 33 MC images and a different subset of 198 IDC-NST images (1:6). This reduces majority dominance without discarding the same majority cases from all members. Sampling is restricted to the training fold; selected images are repeated to preserve the full-data epoch budget (585 draws per final member). Validation and test distributions are unchanged.
+   </p>
+<p>
+    Training uses ImageNet initialization and the common settings below. The final specialist search used a 35-epoch horizon with early stopping; fixed final training durations were derived from CV rather than test. Stage 1 and Stage 2a were trained for 15 and 8 epochs per seed; the Stage 2b bagging members for 7 epochs each. The final system uses nine networks and fixed 0.5 thresholds. No weights or thresholds were tuned after the two final test evaluations, although the reporting variant was chosen with knowledge of both results.
+   </p><table class="compact"><thead><tr><th>Final training setting</th><th>Value</th><th>Final training setting</th><th>Value</th></tr></thead><tbody><tr><td>Input / batch</td><td>224 × 224 RGB / 32</td><td>Optimizer / precision</td><td>AdamW / FP16</td></tr><tr><td>Backbone / head LR</td><td>5 × 10⁻⁵ / 5 × 10⁻⁴</td><td>Weight decay</td><td>3 × 10⁻⁴</td></tr><tr><td>Dropout / smoothing</td><td>0.25 / 0.05</td><td>Schedule / warm-up</td><td>Cosine, 35 / 3 epochs</td></tr></tbody></table>
+<h2 id="evaluation-priorities">
+    2.2 Evaluation priorities
+   </h2>
+<p>
+    Stage 1 emphasizes area under the receiver operating characteristic curve (ROC AUC), malignant sensitivity and specificity; Stage 2a emphasizes accuracy and macro F1 with cyst recall; Stage 2b emphasizes macro F1, MC average precision (AP) and recall. As specified in M1 and M2, leaf macro F1 remains the primary endpoint, supported by accuracy, balanced accuracy and hierarchical F1 (hF1). Following the ancestor-set approach to hierarchical evaluation (Silla &amp; Freitas, 2011), for this fixed two-level tree, excluding the root, hF1 = (parent accuracy + leaf accuracy)/2: exact matches score 1, correct-parent errors 0.5 and cross-parent errors 0. This sample-weighted measure does not balance rare classes. Stage-specific priorities were verified retrospectively; they do not replace historical checkpoint criteria. F1, ROC AUC and AP are reported on the 0–1 scale; accuracy and recall are expressed as percentages.
+   </p>
+<h1 id="experiments-and-model-selection">
+    3. Experiments and model selection
+   </h1>
+<p>
+    Development proceeded through grouped CV, with separate protocols retained rather than pooling incompatible estimates. Early 10-fold ResNet experiments (two backbones, three seeds) and 5-fold regularization experiments on the 4,600-image cohort motivated a narrower taxonomy. A 16-configuration, two-fold screen and 52 backbone/loss runs preceded full five-fold evaluation of six shortlisted combinations. The metaplastic carcinoma taxonomy was selected over the alternative using invasive lobular carcinoma because its minority leaf was more learnable, despite similar binary performance. Subsequent specialist, source-robustness, transfer, few-shot and bagging searches used training-fold data only; final weights were refit on the training role.
+   </p>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>
+       Development experiment
+      </th>
+<th>
+       Observed result / decision
+      </th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>
+       Lobular vs metaplastic carcinoma taxonomies (shared-head ensembles)
+      </td>
+<td>
+       Leaf F1 0.6126 vs 0.7070; retain metaplastic carcinoma taxonomy
+      </td>
+</tr>
+<tr class="even">
+<td>
+       Independent specialist search
+      </td>
+<td>
+       Separate branches; optimize minority recall
+      </td>
+</tr>
+<tr class="odd">
+<td>
+       Source robustness
+      </td>
+<td>
+       Grayscale, partial freezing and source sampling did not meet joint improvement criteria
+      </td>
+</tr>
+<tr class="even">
+<td>
+       Few-shot embeddings / prototypes / Siamese
+      </td>
+<td>
+       Best F1 ≈0.698 / 0.705 / 0.722; below 0.819 control
+      </td>
+</tr>
+<tr class="odd">
+<td>
+       Balanced bagging 1:6
+      </td>
+<td>
+       Stage 2b macro F1 0.8224; MC recall 72.73%; retain
+      </td>
+</tr>
+<tr class="even">
+<td>
+       Compact bagging
+      </td>
+<td>
+       Shorter training did not improve original bagging
+      </td>
+</tr>
+<tr class="odd">
+<td>
+       Decision optimization
+      </td>
+<td>
+       No calibration/routing candidate passed validation gate
+      </td>
+</tr>
+</tbody>
+</table>
+<p>
+    Few-shot methods were explored because MC has only 33 training images in 17 groups. Frozen embeddings, prototypical networks and Siamese metric learning were tested without introducing new data. Their weaker out-of-fold (OOF) results indicate that the investigated configurations did not solve the minority problem; this is not evidence that few-shot learning is universally unsuitable. Source-aware bagging also underperformed balanced bagging, suggesting that emphasizing the limited Web IDC cases can reduce useful majority diversity.
+   </p>
+<figure>
+<img alt="Figure 2. Bagging configurations and full-data control trade off overall minority-balanced performance and MC recall." loading="eager" src="figures/02_bagging_comparison.png" style="width:6.75in;height:2.01016in"/>
+<figcaption>
+     Figure 2. Stage 2b macro F1 across sampling ratios; annotations show MC recall. The dashed line is the full-data control.
+    </figcaption>
+</figure>
+<p>
+    The selected balanced 1:6 ensemble improved MC recall from 57.58% to 72.73% and AUC from 0.8877 to 0.9362 against the full-data control. The macro-F1 gain was only 0.0038 (paired interval −0.0888 to +0.1050); the gain is uncertain. The final choice favors minority sensitivity and is not a claim of statistically established superiority.
+   </p>
+<h1 id="results-reconstructed-baselines-and-final-model">
+    4. Results: reconstructed baselines and final model
+   </h1>
+<p>
+    To compare methods fairly on the revised label space, majority (B0a), source-only (B0b), handcrafted texture/shape features with an RBF-kernel support vector machine (B1), M1 independent ResNet-18, M2 shared ResNet-18 (B2), and a flat four-class ResNet-18 were reconstructed using the same 1,550 training images and grouped five-fold partitions. The flat model is also evaluated by direct argmax. These are architecture reconstructions, not exact replications of the earlier OB/OM experiments.
+   </p>
+<figure>
+<img alt="Figure 3. Pooled OOF macro F1 and paired group-bootstrap differences (2,000 replicates, 894 groups). Intervals are exploratory and unadjusted for multiple comparisons." loading="eager" src="figures/03_baseline_bootstrap.png" style="width:6.75in;height:2.26311in"/>
+<figcaption>
+     Figure 3. Pooled OOF macro F1 and paired group-bootstrap differences (2,000 replicates, 894 groups). Intervals are exploratory and unadjusted for multiple comparisons.
+    </figcaption>
+</figure>
+<p>
+    M3 reaches 0.7681 leaf macro F1 and 81.74% accuracy in development OOF predictions, versus 0.6764 and 75.42% for M1. The gain over direct flat argmax is 0.0964 (95% interval 0.0322–0.1544). However, backbone capacity, ensemble size, training and sampling differ, so the comparison cannot isolate the causal contribution of hierarchy alone. Adaptive development also makes OOF estimates optimistic.
+   </p>
+<h2 id="internal-held-out-evaluation">
+    4.1 Internal held-out evaluation
+   </h2>
+<table>
+<colgroup>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+<col style="width: 20%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>
+       Task (test n)
+      </th>
+<th>
+       Accuracy
+      </th>
+<th>
+       Macro F1
+      </th>
+<th>
+       ROC AUC
+      </th>
+<th>
+       AP
+      </th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>
+       Stage 1 (325)
+      </td>
+<td>
+       88.00%
+      </td>
+<td>
+       0.8778
+      </td>
+<td>
+       0.9295
+      </td>
+<td>
+       0.9161
+      </td>
+</tr>
+<tr class="even">
+<td>
+       Stage 2a (187)
+      </td>
+<td>
+       89.30%
+      </td>
+<td>
+       0.8315
+      </td>
+<td>
+       0.8724
+      </td>
+<td>
+       0.8294
+      </td>
+</tr>
+<tr class="odd">
+<td>
+       Stage 2b (138)
+      </td>
+<td>
+       84.06%
+      </td>
+<td>
+       0.6643
+      </td>
+<td>
+       0.7905
+      </td>
+<td>
+       0.6012
+      </td>
+</tr>
+<tr class="even">
+<td>
+       Leaf (325)
+      </td>
+<td>
+       75.69%
+      </td>
+<td>
+       0.6629
+      </td>
+<td>
+       0.8948
+      </td>
+<td>
+       0.7404
+      </td>
+</tr>
+</tbody>
+</table>
+<p>
+    Specialist metrics use true-parent subsets; leaf metrics use the predicted parent. Leaf AUC and AP are macro one-vs-rest scores from joint probabilities. Stage 1 detects 121/138 malignant images (87.68% sensitivity) with 165/187 benign images correctly rejected (88.24% specificity). Leaf balanced accuracy is 63.23% and hierarchical F1 is 0.8185. The gap between accuracy and macro F1 reflects unequal subtype performance.
+   </p>
+<p>
+    Full-data vs balanced-bagging ensemble: validation leaf F1 is 0.7131 vs 0.6938; test leaf F1 is 0.6299 vs 0.6629. The test gain of 0.0331 has a paired interval of −0.0032 to +0.0599. Both test results were inspected before the final reporting choice; bagging is therefore a retrospectively preferred variant, not a prospectively confirmed winner.
+   </p>
+<h1 id="error-and-bias-analysis">
+    5. Error and bias analysis
+   </h1>
+<figure>
+<img alt="Figure 4. Test ROC and precision–recall curves for the three binary stages. Specialists are evaluated on true-parent subsets; AP is particularly relevant to rare MC." loading="eager" src="figures/04_roc_pr_curves.png" style="width:6.75in;height:2.34295in"/>
+<figcaption>
+     Figure 4. Test ROC and precision–recall curves for the three binary stages. Specialists are evaluated on true-parent subsets; AP is particularly relevant to rare MC.
+    </figcaption>
+</figure>
+<p>
+    Of 325 test images, 246 are correctly classified, 40 have a correct parent but wrong subtype, and 39 cross the benign–malignant boundary. FA, cyst, IDC-NST and MC leaf F1 are 0.8095, 0.6933, 0.7705 and 0.3784, respectively. MC is the primary bottleneck: only 7/27 are correctly routed and classified, versus 8/27 with the true parent supplied. Stage 2b accuracy of 84.06% therefore conceals MC recall of just 29.63%.
+   </p>
+<figure>
+<img alt="Figure 5. Test leaf confusion matrix and source-stratified accuracy. Orange denotes source strata with fewer than ten images; these estimates are unstable." loading="eager" src="figures/05_confusion_source_accuracy.png" style="width:6.75in;height:2.33102in"/>
+<figcaption>
+     Figure 5. Test leaf confusion matrix and source-stratified accuracy. Orange denotes source strata with fewer than ten images; these estimates are unstable.
+    </figcaption>
+</figure>
+<p>
+    Source confounding remains severe: 30 of 33 training MC images come from Web data, while many IDC-NST images come from BUSBRA. A source-only malignant specialist achieves 0.8368 OOF macro F1 without seeing pixels. Test leaf accuracy is 32.26% on Web data (n=31) versus 79.26% on BUSBRA (n=217). This difference reflects both source and case-mix differences, not a controlled causal domain-shift estimate. Source-only performance and small subgroup counts prevent claims of source-invariant learning (DeGrave et al., 2021).
+   </p>
+<h1 id="confidence-calibration-and-explainability">
+    6. Confidence, calibration and explainability
+   </h1>
+<p>
+    Confidence is the joint score of the hard-routed leaf. Risk–coverage curves rank cases by this score and quantify the accuracy of retained predictions. On validation, reducing coverage from 100% to 80% increases accuracy from 79.61% to 86.29%, but retains only 6 of 11 MC cases. At 50% coverage, accuracy reaches 94.19% while only one MC case remains. Selective prediction therefore risks disproportionately referring rare pathologies.
+   </p>
+<p>Temperature scaling, Platt scaling, isotonic regression and alternative routing were evaluated on cross-fitted predictions for the 309 validation images, without further test inference. The table reports paired group-bootstrap 95% confidence intervals for the change in leaf macro F1 relative to uncalibrated hard routing.</p><table class="compact"><thead><tr><th>Validation decision policy</th><th>Macro F1</th><th>hF1</th><th>95% CI of ΔF1</th></tr></thead><tbody><tr><td>Hard routing (reference)</td><td>0.6938</td><td>0.8317</td><td>—</td></tr><tr><td>Soft routing</td><td>0.6972</td><td>0.8366</td><td>[−0.0007, 0.0120]</td></tr><tr><td>Temperature + confidence routing</td><td>0.7031</td><td>0.8382</td><td>[−0.0042, 0.0258]</td></tr></tbody></table><p>Both improvements have intervals spanning zero; neither establishes a reliable gain under the predefined positive-lower-bound criterion. No alternative passed all selection constraints. This does not establish that soft routing is inferior. The final system retains uncalibrated scores and hard 0.5 routing. Test leaf negative log-likelihood (NLL) is 0.673, multiclass Brier score is 0.362 and expected calibration error (ECE) is 0.0791 (closeout binning protocol). Stage 1, 2a and 2b ECE values are 0.0398, 0.0447 and 0.0759. ECE depends on binning; comparisons with M2 also involve a changed cohort. The inference output provides confidence scores, but the validation-selected referral mechanism proposed in M1 is not implemented as a validated decision rule (Guo et al., 2017).</p>
+<figure>
+<img alt="Figure 6. Validation risk–coverage and reliability diagnostics from the final closeout analysis. Confidence is not a calibrated clinical probability." loading="eager" src="figures/06_risk_coverage_reliability.png" style="width:6.75in;height:2.4375in"/>
+<figcaption>
+     Figure 6. Validation risk–coverage and reliability diagnostics from the final closeout analysis. Confidence is not a calibrated clinical probability.
+    </figcaption>
+</figure>
+<figure>
+<img alt="Figure 7. Two validation Grad-CAM examples (FA correctly classified; MC misclassified as FA). Columns: crop and Stage 1, Stage 2a and Stage 2b maps for each branch’s predicted class. The Stage 2b map is counterfactual when Stage 1 routes to benign." loading="eager" src="figures/07_gradcam_examples.png" style="width:6.2in;height:3.1in"/>
+<figcaption>
+     Figure 7. Two validation Grad-CAM examples (FA correctly classified; MC misclassified as FA). Columns: crop and Stage 1, Stage 2a and Stage 2b maps for each branch’s predicted class. The Stage 2b map is counterfactual when Stage 1 routes to benign.
+    </figcaption>
+</figure>
+<p>
+    Gradient-weighted class activation mapping (Grad-CAM) was generated for 16 validation cases, spanning correct and incorrect predictions at different confidence levels (Selvaraju et al., 2017). In the MC→FA example, the Stage 1 map emphasizes the central dark region while the specialist maps highlight surrounding tissue and deeper structures. Such maps can reveal plausible regions of interest or shortcuts, but cannot establish lesion localization accuracy or causal reasoning without expert annotations. The selected examples are illustrative, not a representative localization study.
+   </p>
+<h1 id="compute-efficiency-and-reproducibility">
+    7. Compute, efficiency and reproducibility
+   </h1>
+<p>
+    The final ensemble contains approximately 191.6 million parameters across nine ResNet-34 members (about 731 MiB of FP32 parameters), versus approximately 11.18 million for M2’s shared ResNet-18. The exported inference implementation executes nine forward passes per image to compute all joint scores. A label-only hard-routing implementation could reduce this to six (three parent and three selected specialist members); this optimization has not been benchmarked. Mixed precision, early stopping, fixed final epochs and checkpoint reuse reduce training overhead. The recorded peak allocation for final bagging training is about 1.10 GiB per run, not the memory requirement of nine simultaneous models.
+   </p>
+<table>
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>
+       Recorded training subset
+      </th>
+<th>
+       Epochs
+      </th>
+<th>
+       Summed epoch time
+      </th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>
+       Baseline reconstruction
+      </td>
+<td>
+       350
+      </td>
+<td>
+       42.48 min
+      </td>
+</tr>
+<tr class="even">
+<td>
+       Original final weights
+      </td>
+<td>
+       84
+      </td>
+<td>
+       6.83 min
+      </td>
+</tr>
+<tr class="odd">
+<td>
+       Final bagging weights
+      </td>
+<td>
+       21
+      </td>
+<td>
+       0.68 min
+      </td>
+</tr>
+</tbody>
+</table>
+<p>
+    Times are summed logged epoch durations, not total project wall time or monetary cost. Hardware and training protocols differ; the full research search consumed additional compute. No reliable monetary cost or end-to-end inference latency was recorded. The closeout produced a single weight package, inference script, requirements and README, plus frozen manifests, predictions and analysis archives. The repository update and independent clean-environment reproduction remain submission checks; raw images and patient identifiers should not be redistributed.
+   </p>
+<h1 id="future-work-and-interim-conclusions">
+    8. Future work and interim conclusions
+   </h1>
+<p>
+    M3 establishes a four-subtype research pipeline with improved development performance over reconstructed baselines. The final internal test supports useful binary discrimination but exposes weak MC recognition, source confounding and confidence-selection bias.
+    <b>
+     M4:
+    </b>
+    freeze the M3 model as reference; compare multi-metric checkpoints under identical training trajectories, then stage-specific early stopping and learning-rate scheduling. Evaluate hierarchy-aware and class-balanced model selection, and optionally cost-sensitive losses, on grouped CV and validation only. Depending on the ablation findings, joint-probability-based decision selection may also be revisited. Retain leaf macro F1 and malignant sensitivity alongside hF1 to prevent minority failures being hidden.
+    <b>
+     M5:
+    </b>
+    consolidate the ablation results, verify inference in a clean environment, document licenses and preprocessing, and report uncertainty and limitations. Independent external evaluation, more MC groups, source balance and specialist verification remain longer-term needs. No clinical referral threshold or autonomous diagnostic use is justified.
+   </p>
+<h1 id="references">
+    References
+   </h1>
+<p style="padding-left:1em;text-indent:-1em;font-size:9pt;line-height:1.16">DeGrave, A. J., Janizek, J. D., &amp; Lee, S.-I. (2021). AI for radiographic COVID-19 detection selects shortcuts over signal.  <i>Nature Machine Intelligence, 3</i>, 610–619. https://doi.org/10.1038/s42256-021-00338-7</p>
+<p style="padding-left:1em;text-indent:-1em;font-size:9pt;line-height:1.16">Guo, C., Pleiss, G., Sun, Y., &amp; Weinberger, K. Q. (2017). On calibration of modern neural networks.  <i>Proceedings of the 34th International Conference on Machine Learning, 70</i>, 1321–1330. https://proceedings.mlr.press/v70/guo17a.html</p>
+<p style="padding-left:1em;text-indent:-1em;font-size:9pt;line-height:1.16">He, K., Zhang, X., Ren, S., &amp; Sun, J. (2016). Deep residual learning for image recognition.  <i>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition</i>, 770–778. https://doi.org/10.1109/CVPR.2016.90</p>
+<p style="padding-left:1em;text-indent:-1em;font-size:9pt;line-height:1.16">
+    Li, Y. (2025). A chain-of-thought reasoning breast ultrasound dataset covering all histopathology categories (Version 1) [Data set]. figshare. https://doi.org/10.6084/m9.figshare.30838715.v1
+   </p>
+<p style="padding-left:1em;text-indent:-1em;font-size:9pt;line-height:1.16">Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D., &amp; Batra, D. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization.  <i>Proceedings of the IEEE International Conference on Computer Vision</i>, 618–626. https://doi.org/10.1109/ICCV.2017.74</p><p style="padding-left:1em;text-indent:-1em;font-size:9pt;line-height:1.16">Silla, C. N., Jr., &amp; Freitas, A. A. (2011). A survey of hierarchical classification across different application domains. <i>Data Mining and Knowledge Discovery, 22</i>, 31–72. https://doi.org/10.1007/s10618-010-0175-9</p>
+</main>
+</body>
+</html>
