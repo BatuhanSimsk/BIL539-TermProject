@@ -1,0 +1,17 @@
+{
+  "label": "IDC-NST",
+  "index": 2,
+  "branch_probabilities": {
+    "S": 0.8446643352508545,
+    "B": 0.10568554078539212,
+    "M": 0.4487036814292272
+  },
+  "leaf_probabilities": [
+    0.1389189310168737,
+    0.016416733732271815,
+    0.4656603384518252,
+    0.37900399679902935
+  ],
+  "confidence": 0.4656603384518252,
+  "input": "Synthetic gray image; smoke test only, no clinical meaning"
+}
