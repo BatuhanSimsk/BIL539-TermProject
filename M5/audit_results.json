@@ -2,7 +2,7 @@
   "scope": "Saved predictions only; image-level measurements, no new raw test image access, test inference, model selection, or weight verification. MC always means metaplastic carcinoma (leaf index 3).",
   "archives": {
     "BUS_T06_Hybrid_Bagging_Final_Analysis.zip": "bdd40515daef32290459f8ae8d6b65d0fb055664bf77e2039685ada55c8f0bd0",
-    "BUS_M4_Backbone_Ensemble_Analysis.zip": "abbc101be9356ea1d7e831dc3fdd89764e17813912e29ab138d4074fe61dc561",
+    "BUS_M4_Backbone_Ensemble_Analysis.zip": "35f90fb183ce025fe86f9558d274ec315c663fadd19b0da4772d51e991fccb70",
     "BUS_M4_Hierarchy_Optimization_Analysis.zip": "5c4bb4bb104628988250ab20e9c947abef7a947e15eb7e574ab1f6d32f2d60b4",
     "BUS_M4_Statistical_Validation_Analysis.zip": "22e29e00996597694508141a544b668f14e36b534d28492061ba901585963896"
   },
